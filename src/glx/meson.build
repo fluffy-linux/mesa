@@ -168,3 +168,5 @@ if with_symbols_check
     suite : ['glx'],
   )
 endif
+
+subdir('xdemos')
