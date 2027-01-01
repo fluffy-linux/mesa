@@ -24,6 +24,9 @@
 #else
 #ifndef GLX_USE_WINDOWSGL
 #include <X11/extensions/xf86vmode.h>
+#include "util/u_call_once.h"
+#include "util/u_dl.h"
+#include "util/u_dlopen_note.h"
 #endif /* GLX_USE_WINDOWSGL */
 #endif
 #endif
@@ -1832,17 +1835,47 @@ glXGetSyncValuesOML(Display *dpy, GLXDrawable drawable,
 }
 
 #if defined(GLX_DIRECT_RENDERING) && !defined(GLX_USE_APPLEGL)
+#if !defined(GLX_USE_WINDOWSGL)
+/* libXxf86vm is opened when a program asks for a refresh rate.  Without it
+ * there is none, as without the X server's extension.
+ */
+#define VIDMODE_LIBRARY "libXxf86vm.so.1"
+
+U_DLOPEN_NOTE("vidmode", "The screen's refresh rate, for glXGetMscRateOML",
+              "suggested", VIDMODE_LIBRARY);
+
+static __typeof__(XF86VidModeQueryVersion) *vidmode_query_version;
+static __typeof__(XF86VidModeGetModeLine) *vidmode_get_mode_line;
+
+static void
+open_vidmode(void)
+{
+   struct util_dl_library *library = util_dl_open(VIDMODE_LIBRARY);
+
+   if (!library)
+      return;
+   vidmode_query_version = (__typeof__(vidmode_query_version))
+      util_dl_get_proc_address(library, "XF86VidModeQueryVersion");
+   vidmode_get_mode_line = (__typeof__(vidmode_get_mode_line))
+      util_dl_get_proc_address(library, "XF86VidModeGetModeLine");
+}
+#endif
+
 GLboolean
 __glxGetMscRate(struct glx_screen *psc,
       int32_t * numerator, int32_t * denominator)
 {
 #if !defined(GLX_USE_WINDOWSGL)
+   static util_once_flag once = UTIL_ONCE_FLAG_INIT;
    XF86VidModeModeLine mode_line;
    int dot_clock;
    int i;
 
-   if (XF86VidModeQueryVersion(psc->dpy, &i, &i) &&
-       XF86VidModeGetModeLine(psc->dpy, psc->scr, &dot_clock, &mode_line)) {
+   util_call_once(&once, open_vidmode);
+
+   if (vidmode_query_version && vidmode_get_mode_line &&
+       vidmode_query_version(psc->dpy, &i, &i) &&
+       vidmode_get_mode_line(psc->dpy, psc->scr, &dot_clock, &mode_line)) {
       unsigned n = dot_clock * 1000;
       unsigned d = mode_line.vtotal * mode_line.htotal;
 

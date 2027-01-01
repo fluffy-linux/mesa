@@ -2267,7 +2267,8 @@ if with_platform_x11
   if with_glx == 'dri'
     if with_dri_platform == 'drm' or with_dri_platform == 'pseudo-drm'
       if with_glx_direct
-        dep_xxf86vm = dependency('xxf86vm')
+        # (opened late: src/glx/glxcmds.c)
+        dep_xxf86vm = dependency('xxf86vm').partial_dependency(compile_args : true, includes : true)
       endif
     endif
   endif
@@ -2377,9 +2378,6 @@ elif with_glx == 'dri'
     'xcb-glx >= 1.8.1']
   if with_dri_platform == 'drm' or with_dri_platform == 'pseudo-drm'
     gl_priv_reqs += 'xcb-dri2 >= 1.8'
-    if with_glx_direct
-      gl_priv_reqs += 'xxf86vm'
-    endif
   endif
 endif
 if dep_libdrm.found()
