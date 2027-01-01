@@ -5,29 +5,13 @@
 
 #include "u_debug_library.h"
 
-#include <stdint.h>
-
 #include "log.h"
 #include "u_call_once.h"
+#include "u_dlopen_note.h"
 
 #define DEBUG_LIBRARY UTIL_DL_PREFIX "mesa-debug" UTIL_DL_EXT
 
-/* List the library in an ELF note, so that what packages a driver can tell
- * without running it; see
- * https://uapi-group.org/specifications/specs/elf_dlopen_metadata/.
- */
-#ifdef __ELF__
-#define DLOPEN_NOTE \
-   "[{\"feature\":\"debug\",\"description\":\"Reports for debugging\"," \
-   "\"priority\":\"suggested\",\"soname\":[\"" DEBUG_LIBRARY "\"]}]"
-static const struct {
-   uint32_t namesz, descsz, type;
-   char name[4];
-   char desc[(sizeof DLOPEN_NOTE + 3) / 4 * 4];
-} dlopen_note
-   __attribute__((used, section(".note.dlopen"), aligned(4)))
-   = { 4, sizeof DLOPEN_NOTE, 0x407c0c0a, "FDO", DLOPEN_NOTE };
-#endif
+U_DLOPEN_NOTE("debug", "Reports for debugging", "suggested", DEBUG_LIBRARY);
 
 static struct util_dl_library *library;
 

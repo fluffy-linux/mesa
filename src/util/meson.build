@@ -136,6 +136,7 @@ files_mesa_util = files(
   'u_call_once.h',
   'u_dl.c',
   'u_dl.h',
+  'u_dlopen_note.h',
   'u_dynarray.c',
   'u_dynarray.h',
   'u_endian.h',

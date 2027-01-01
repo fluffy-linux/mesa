@@ -39,6 +39,7 @@
 
 #include "util/u_debug.h"
 #include "util/u_dl.h"
+#include "util/u_dlopen_note.h"
 #include "util/os_file.h"
 #include "util/u_memory.h"
 #include "util/u_screen.h"
@@ -78,6 +79,8 @@ bool zink_tracing = false;
 #define VK_LIBNAME "libvulkan.so.1"
 #endif
 #endif
+
+U_DLOPEN_NOTE("zink", "OpenGL drawn with Vulkan", "recommended", VK_LIBNAME);
 
 #ifdef __APPLE__
 #include "MoltenVK/mvk_vulkan.h"
