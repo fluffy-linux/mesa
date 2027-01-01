@@ -160,6 +160,8 @@ files_mesa_util = files(
   'u_pack_color.h',
   'u_debug.c',
   'u_debug.h',
+  'u_debug_library.c',
+  'u_debug_library.h',
   'u_debug_memory.c',
   'u_cpu_detect.c',
   'u_cpu_detect.h',

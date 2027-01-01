@@ -8,6 +8,7 @@
 #include "sid.h"
 #include "sid_tables.h"
 
+#include "util/u_debug_library.h"
 #include "util/u_string.h"
 
 #include <inttypes.h>
@@ -112,7 +113,7 @@ bool ac_vm_fault_occurred(enum amd_gfx_level gfx_level, uint64_t *old_dmesg_time
    uint64_t dmesg_timestamp = 0;
    bool fault = false;
 
-   FILE *p = popen("dmesg", "r");
+   FILE *p = util_debug_popen("dmesg");
    if (!p)
       return false;
 
@@ -222,7 +223,7 @@ ac_get_umr_waves(const struct radeon_info *info, enum amd_ip_type ring)
            info->pci.bus, info->pci.dev, info->pci.func, info->gfx_level >= GFX10 ? "gfx_0.0.0" : "gfx");
 
    char line[2048];
-   FILE *p = popen(cmd, "r");
+   FILE *p = util_debug_popen(cmd);
    if (p) {
       while (fgets(line, sizeof(line), p))
          fputs(line, f);

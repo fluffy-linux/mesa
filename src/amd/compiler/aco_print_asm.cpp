@@ -7,6 +7,7 @@
 #include "aco_ir.h"
 
 #include "util/u_debug.h"
+#include "util/u_debug_library.h"
 
 #include "amd_family.h"
 
@@ -205,7 +206,7 @@ print_asm_clrx(Program* program, enum radeon_family family, std::vector<uint32_t
 
    sprintf(command, "clrxdisasm --gpuType=%s -r %s", gpu_type, path);
 
-   p = popen(command, "r");
+   p = util_debug_popen(command);
    if (p) {
       if (!fgets(line, sizeof(line), p)) {
          fprintf(output, "clrxdisasm not found\n");
@@ -426,8 +427,10 @@ check_print_asm_support(Program* program, enum radeon_family family)
 
 #ifndef _WIN32
    /* Check if CLRX disassembler binary is available and can disassemble the program */
-   return to_clrx_device_name(program->gfx_level, family) &&
-          system("clrxdisasm --version > /dev/null 2>&1") == 0;
+   if (!to_clrx_device_name(program->gfx_level, family))
+      return false;
+   FILE* p = util_debug_popen("clrxdisasm --version > /dev/null 2>&1");
+   return p && pclose(p) == 0;
 #else
    return false;
 #endif

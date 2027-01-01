@@ -28,6 +28,7 @@
 #include "dd_pipe.h"
 
 #include "util/os_file.h"
+#include "util/u_debug_library.h"
 #include "util/u_dump.h"
 #include "util/format/u_format.h"
 #include "util/u_framebuffer.h"
@@ -137,7 +138,7 @@ dd_dump_dmesg(FILE *f)
 {
 #if DETECT_OS_LINUX
    char line[2000];
-   FILE *p = popen("dmesg | tail -n60", "r");
+   FILE *p = util_debug_popen("dmesg | tail -n60");
 
    if (!p)
       return;

@@ -11,6 +11,7 @@
 #include "sid.h"
 #include "sid_tables.h"
 #include "tgsi/tgsi_from_mesa.h"
+#include "util/u_debug_library.h"
 #include "util/u_dump.h"
 #include "util/u_log.h"
 #include "util/u_memory.h"
@@ -422,7 +423,7 @@ static void si_dump_command(const char *title, const char *command, FILE *f)
 {
    char line[2000];
 
-   FILE *p = popen(command, "r");
+   FILE *p = util_debug_popen(command);
    if (!p)
       return;
 

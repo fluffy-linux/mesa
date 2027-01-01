@@ -18,6 +18,7 @@
 #include "spirv/nir_spirv.h"
 #include "util/mesa-blake3.h"
 #include "util/os_time.h"
+#include "util/u_debug_library.h"
 #include "ac_debug.h"
 #include "ac_descriptors.h"
 #include "git_sha1.h"
@@ -784,7 +785,7 @@ radv_dump_cmd(const char *cmd, FILE *f)
    char line[2048];
    FILE *p;
 
-   p = popen(cmd, "r");
+   p = util_debug_popen(cmd);
    if (p) {
       while (fgets(line, sizeof(line), p))
          fputs(line, f);
@@ -798,7 +799,7 @@ static void
 radv_dump_dmesg(FILE *f)
 {
    fprintf(f, "\nLast 60 lines of dmesg:\n\n");
-   radv_dump_cmd("/bin/dmesg | /bin/tail -n60", f);
+   radv_dump_cmd("dmesg | tail -n60", f);
 }
 
 void
